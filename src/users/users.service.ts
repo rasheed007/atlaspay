@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DeepPartial, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 
 @Injectable()
@@ -10,8 +10,10 @@ export class UsersService {
         private readonly usersRepository: Repository<User>,
     ) {}
 
-    create(user: Partial<User>) {
-        return this.usersRepository.save(user);
+    async create(userData: DeepPartial<User>) {
+        const user =  this.usersRepository.create(userData);
+
+        return this.usersRepository.save(user)
     }
 
     findByEmail(email: string) {
@@ -22,5 +24,11 @@ export class UsersService {
 
     findAll() {
         return this.usersRepository.find();
+    }
+
+    async findById(id: number) {
+        return this.usersRepository.findOne({
+            where: { id },
+        });
     }
 }
